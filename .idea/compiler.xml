@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Gradle Imported" enabled="true">
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$USER_HOME$/.gradle/caches/modules-2/files-2.1/org.projectlombok/lombok/1.18.32/17d46b3e205515e1e8efd3ee4d57ce8018914163/lombok-1.18.32.jar" />
+        </processorPath>
+        <module name="centre-linguistique.service-sync-filemaker.main" />
+        <module name="centre-linguistique.service-cours.main" />
+        <module name="centre-linguistique.service-qr.main" />
+        <module name="centre-linguistique.service-attestations.main" />
+        <module name="centre-linguistique.service-utilisateurs.main" />
+        <module name="centre-linguistique.service-notifications.main" />
+        <module name="centre-linguistique.api-gateway.main" />
+        <module name="centre-linguistique.service-presences.main" />
+        <module name="centre-linguistique.service-auth.main" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel target="21" />
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="centre-linguistique.api-gateway" options="-parameters" />
+      <module name="centre-linguistique.api-gateway.main" options="-parameters" />
+      <module name="centre-linguistique.api-gateway.test" options="-parameters" />
+      <module name="centre-linguistique.service-attestations" options="-parameters" />
+      <module name="centre-linguistique.service-attestations.main" options="-parameters" />
+      <module name="centre-linguistique.service-attestations.test" options="-parameters" />
+      <module name="centre-linguistique.service-auth" options="-parameters" />
+      <module name="centre-linguistique.service-auth.main" options="-parameters" />
+      <module name="centre-linguistique.service-auth.test" options="-parameters" />
+      <module name="centre-linguistique.service-cours" options="-parameters" />
+      <module name="centre-linguistique.service-cours.main" options="-parameters" />
+      <module name="centre-linguistique.service-cours.test" options="-parameters" />
+      <module name="centre-linguistique.service-notifications" options="-parameters" />
+      <module name="centre-linguistique.service-notifications.main" options="-parameters" />
+      <module name="centre-linguistique.service-notifications.test" options="-parameters" />
+      <module name="centre-linguistique.service-presences" options="-parameters" />
+      <module name="centre-linguistique.service-presences.main" options="-parameters" />
+      <module name="centre-linguistique.service-presences.test" options="-parameters" />
+      <module name="centre-linguistique.service-qr" options="-parameters" />
+      <module name="centre-linguistique.service-qr.main" options="-parameters" />
+      <module name="centre-linguistique.service-qr.test" options="-parameters" />
+      <module name="centre-linguistique.service-sync-filemaker" options="-parameters" />
+      <module name="centre-linguistique.service-sync-filemaker.main" options="-parameters" />
+      <module name="centre-linguistique.service-sync-filemaker.test" options="-parameters" />
+      <module name="centre-linguistique.service-utilisateurs" options="-parameters" />
+      <module name="centre-linguistique.service-utilisateurs.main" options="-parameters" />
+      <module name="centre-linguistique.service-utilisateurs.test" options="-parameters" />
+    </option>
+  </component>
+</project>

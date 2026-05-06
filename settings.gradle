@@ -1,0 +1,12 @@
+rootProject.name = 'centre-linguistique'
+include(
+  'api-gateway',
+  'service-auth',
+  'service-utilisateurs',
+  'service-cours',
+  'service-presences',
+  'service-qr',
+  'service-notifications',
+  'service-attestations',
+  'service-sync-filemaker'
+)

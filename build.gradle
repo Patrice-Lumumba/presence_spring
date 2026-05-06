@@ -1,0 +1,6 @@
+// Fichier racine — pas de compilation ici
+subprojects {
+  apply plugin: 'java'
+  java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+  repositories { mavenCentral() }
+}

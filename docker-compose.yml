@@ -1,0 +1,195 @@
+version: '3.9'
+
+services:
+
+  # ── PostgreSQL — une base par service ─────────────────────────────────────
+  postgres-auth:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cl_auth
+      POSTGRES_USER: cl_user
+      POSTGRES_PASSWORD: cl_secret
+    volumes:
+      - pgdata-auth:/var/lib/postgresql/data
+    networks: [cl-net]
+    restart: unless-stopped
+
+  postgres-utilisateurs:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cl_utilisateurs
+      POSTGRES_USER: cl_user
+      POSTGRES_PASSWORD: cl_secret
+    volumes:
+      - pgdata-utilisateurs:/var/lib/postgresql/data
+    networks: [cl-net]
+    restart: unless-stopped
+
+  postgres-cours:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cl_cours
+      POSTGRES_USER: cl_user
+      POSTGRES_PASSWORD: cl_secret
+    volumes:
+      - pgdata-cours:/var/lib/postgresql/data
+    networks: [cl-net]
+    restart: unless-stopped
+
+  postgres-presences:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cl_presences
+      POSTGRES_USER: cl_user
+      POSTGRES_PASSWORD: cl_secret
+    volumes:
+      - pgdata-presences:/var/lib/postgresql/data
+    networks: [cl-net]
+    restart: unless-stopped
+
+  postgres-notifications:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cl_notifications
+      POSTGRES_USER: cl_user
+      POSTGRES_PASSWORD: cl_secret
+    volumes:
+      - pgdata-notifications:/var/lib/postgresql/data
+    networks: [cl-net]
+    restart: unless-stopped
+
+  # ── API Gateway ────────────────────────────────────────────────────────────
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      - service-auth
+      - service-utilisateurs
+      - service-cours
+      - service-presences
+      - service-qr
+      - service-notifications
+      - service-attestations
+    networks: [cl-net]
+    restart: unless-stopped
+
+  # ── Microservices ──────────────────────────────────────────────────────────
+  service-auth:
+    build: ./service-auth
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_URL=jdbc:postgresql://postgres-auth:5432/cl_auth
+      - DB_USER=cl_user
+      - DB_PASSWORD=cl_secret
+      - JWT_SECRET=changez_ce_secret_en_production_64_chars_minimum!!
+    depends_on: [postgres-auth]
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-utilisateurs:
+    build: ./service-utilisateurs
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_URL=jdbc:postgresql://postgres-utilisateurs:5432/cl_utilisateurs
+      - DB_USER=cl_user
+      - DB_PASSWORD=cl_secret
+      - AUTH_SERVICE_URL=http://service-auth:8081
+    depends_on: [postgres-utilisateurs]
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-cours:
+    build: ./service-cours
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_URL=jdbc:postgresql://postgres-cours:5432/cl_cours
+      - DB_USER=cl_user
+      - DB_PASSWORD=cl_secret
+    depends_on: [postgres-cours]
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-presences:
+    build: ./service-presences
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_URL=jdbc:postgresql://postgres-presences:5432/cl_presences
+      - DB_USER=cl_user
+      - DB_PASSWORD=cl_secret
+      - QR_SERVICE_URL=http://service-qr:8084
+      - COURS_SERVICE_URL=http://service-cours:8083
+      - UTILISATEURS_SERVICE_URL=http://service-utilisateurs:8082
+      - NOTIFICATION_SERVICE_URL=http://service-notifications:8086
+    depends_on: [postgres-presences]
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-qr:
+    build: ./service-qr
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - QR_HMAC_SECRET=secret_hmac_qr_a_changer_en_prod
+      - QR_DUREE_MINUTES=3
+      - PRESENCES_SERVICE_URL=http://service-presences:8085
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-notifications:
+    build: ./service-notifications
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_URL=jdbc:postgresql://postgres-notifications:5432/cl_notifications
+      - DB_USER=cl_user
+      - DB_PASSWORD=cl_secret
+      - WHATSAPP_API_URL=http://wppconnect:21465
+      - WHATSAPP_SESSION=centre_linguistique
+      - WHATSAPP_SECRET_KEY=votre_cle_wpp
+      - SMS_ENABLED=false
+      - RAPPEL_ABSENCE_DELAI_MINUTES=20
+      - RAPPEL_INSCRIPTION_JOURS_AVANT=21
+    depends_on: [postgres-notifications]
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-attestations:
+    build: ./service-attestations
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - PRESENCES_SERVICE_URL=http://service-presences:8085
+      - UTILISATEURS_SERVICE_URL=http://service-utilisateurs:8082
+      - COURS_SERVICE_URL=http://service-cours:8083
+      - PDF_OUTPUT_DIR=/data/attestations
+    volumes:
+      - attestations-data:/data/attestations
+    networks: [cl-net]
+    restart: unless-stopped
+
+  service-sync-filemaker:
+    build: ./service-sync-filemaker
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+      - FM_HOST=192.168.1.x
+      - FM_PORT=443
+      - FM_DATABASE=CentreLinguistique
+      - FM_USERNAME=api_user
+      - FM_PASSWORD=fm_password
+      - UTILISATEURS_SERVICE_URL=http://service-utilisateurs:8082
+      - COURS_SERVICE_URL=http://service-cours:8083
+      - SYNC_INTERVAL_MINUTES=10
+    networks: [cl-net]
+    restart: unless-stopped
+
+volumes:
+  pgdata-auth:
+  pgdata-utilisateurs:
+  pgdata-cours:
+  pgdata-presences:
+  pgdata-notifications:
+  attestations-data:
+
+networks:
+  cl-net:
+    driver: bridge

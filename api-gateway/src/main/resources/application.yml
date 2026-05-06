@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: auth
+          uri: http://service-auth:8081
+          predicates: Path=/api/auth/**
+          filters: AuthFilter
+
+        - id: utilisateurs
+          uri: http://service-utilisateurs:8082
+          predicates: Path=/api/utilisateurs/**
+          filters: AuthFilter
+
+        - id: cours
+          uri: http://service-cours:8083
+          predicates: [Path=/api/cours/**]
+          filters: [AuthFilter]
+
+        - id: qr
+          uri: http://service-qr:8084
+          predicates: [Path=/api/qr/**]
+          filters: [AuthFilter]
+
+        - id: presences
+          uri: http://service-presences:8085
+          predicates: [Path=/api/presences/**]
+          filters: [AuthFilter]
+
+        - id: notifications
+          uri: http://service-notifications:8086
+          predicates: [Path=/api/notifications/**]
+          filters: [AuthFilter]
+
+        - id: attestations
+          uri: http://service-attestations:8087
+          predicates: [Path=/api/attestations/**]
+          filters: [AuthFilter]
+
+        - id: sync
+          uri: http://service-sync-filemaker:8088
+          predicates: [Path=/api/sync/**]
+          filters: [AuthFilter]
+
+server:
+  port: 8080
+
+auth-service:
+  url: http://service-auth:8081
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
+    be.centrelinguistique: DEBUG

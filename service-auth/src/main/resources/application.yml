@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: service-auth
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cl_auth}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:root}
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 10
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+server:
+  port: 8081
+
+jwt:
+  secret: ${JWT_SECRET:dev_secret_change_en_production_minimum_64_chars!!}
+  expiration-ms: 28800000       # 8h
+  refresh-expiration-ms: 604800000  # 7j
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+logging:
+  level:
+    be.centrelinguistique: DEBUG
+    org.springframework.security: INFO

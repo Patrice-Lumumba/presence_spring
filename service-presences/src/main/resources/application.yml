@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: service-presences
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cl_presences}
+    username: ${DB_USER:cl_user}
+    password: ${DB_PASSWORD:cl_secret}
+    hikari:
+      minimum-idle: 2
+      maximum-pool-size: 15
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+server:
+  port: 8085
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
